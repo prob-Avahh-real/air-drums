@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1210">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>空气架子鼓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --ink: #1a1210;
+      --deep: #0e0a09;
+      --foam: #f3ebe3;
+      --muted: #a89486;
+      --kit: #e85d4c;
+      --kit-dim: color-mix(in srgb, var(--kit) 35%, transparent);
+      --steel: #8a9aa8;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: "Noto Sans SC", "Bricolage Grotesque", sans-serif;
+      color: var(--foam);
+      background:
+        radial-gradient(ellipse 80% 55% at 30% -5%, var(--kit-dim), transparent 55%),
+        radial-gradient(ellipse 60% 45% at 90% 90%, rgba(138, 154, 168, 0.18), transparent 50%),
+        linear-gradient(165deg, #2a1c18 0%, var(--ink) 45%, var(--deep) 100%);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b));
+      user-select: none;
+      transition: background 0.4s ease;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      font-family: "Bricolage Grotesque", "Noto Sans SC", sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.35rem, 5vw, 1.75rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      animation: brandIn 0.7s ease-out both;
+    }
+    .brand span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+    .badges { display: flex; flex-direction: column; gap: 6px; }
+    .badge {
+      font-size: 0.68rem;
+      padding: 6px 10px;
+      border: 1px solid rgba(168, 148, 134, 0.35);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(14, 10, 9, 0.45);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .badge.active {
+      color: var(--kit);
+      border-color: color-mix(in srgb, var(--kit) 55%, transparent);
+      background: color-mix(in srgb, var(--kit) 18%, transparent);
+    }
+
+    .kit-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .kit-tabs::-webkit-scrollbar { display: none; }
+    .kit-tab {
+      flex: 0 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+    .kit-tab.active {
+      color: var(--deep);
+      background: var(--kit);
+    }
+
+    #stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 0;
+    }
+
+    .pad-display {
+      text-align: center;
+      margin-bottom: 8px;
+      z-index: 2;
+      animation: rise 0.55s ease-out both;
+    }
+    .pad-display .kit {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .pad-display .name {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 14vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--foam);
+      text-shadow: 0 8px 40px color-mix(in srgb, var(--kit) 40%, transparent);
+    }
+    .pad-display .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .drum-wrap {
+      position: relative;
+      width: min(260px, 72vw);
+      height: min(200px, 55vw);
+      display: grid;
+      place-items: center;
+      margin: 4px 0 8px;
+    }
+    #ripple {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      pointer-events: none;
+    }
+    #ripple.go {
+      animation: rip 0.55s ease-out;
+    }
+    #drum-visual {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 42% 35%, #f0e6d8 0%, #d4c4b0 35%, #8a7560 70%, #4a3a2e 100%);
+      box-shadow:
+        inset 0 0 0 8px rgba(40, 28, 20, 0.4),
+        inset 0 -16px 30px rgba(0, 0, 0, 0.3),
+        0 16px 40px rgba(0, 0, 0, 0.4);
+      position: relative;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, box-shadow 0.2s;
+    }
+    #drum-visual::before {
+      content: "";
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #2a2220, #0e0a09);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--kit) 45%, transparent);
+    }
+    #drum-visual[data-pad="hihat"],
+    #drum-visual[data-pad="crash"],
+    #drum-visual[data-pad="ride"] {
+      background:
+        radial-gradient(circle at 40% 30%, #e8d9a8 0%, #c4a85a 40%, #8a7030 80%, #4a3a18 100%);
+      border-radius: 50%;
+      width: 78%;
+      height: 55%;
+    }
+    #drum-visual[data-pad="kick"] {
+      width: 85%;
+      height: 85%;
+      background:
+        radial-gradient(circle at 42% 35%, #3a3230 0%, #1e1816 50%, #0a0807 100%);
+    }
+    #drum-visual.hit {
+      animation: drumKick 0.28s ease-out;
+    }
+
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 420px;
+      margin: 10px auto 0;
+    }
+    .pad-btn {
+      border: 1px solid rgba(168, 148, 134, 0.28);
+      background: rgba(14, 10, 9, 0.45);
+      color: var(--foam);
+      font: inherit;
+      padding: 12px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+    .pad-btn .pad-short {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .pad-btn .pad-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+    .pad-btn.active {
+      background: color-mix(in srgb, var(--kit) 28%, rgba(14, 10, 9, 0.6));
+      border-color: color-mix(in srgb, var(--kit) 55%, transparent);
+      transform: translateY(-2px);
+    }
+    .pad-btn.flash {
+      background: var(--kit);
+      color: var(--deep);
+      border-color: transparent;
+    }
+    .pad-btn.flash .pad-label { color: var(--deep); opacity: 0.7; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      width: 100%;
+      max-width: 420px;
+      align-self: center;
+    }
+    .controls button {
+      border: none;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 16px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      color: var(--foam);
+      background: rgba(14, 10, 9, 0.55);
+      border: 1px solid rgba(168, 148, 134, 0.28);
+    }
+    #hit-btn {
+      background: linear-gradient(160deg, color-mix(in srgb, var(--kit) 90%, #fff), var(--kit));
+      color: #1a0e0c;
+      border: none;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+    }
+    #mute-btn.on {
+      color: #ffb4a8;
+      border-color: rgba(255, 180, 168, 0.45);
+    }
+
+    .help {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + var(--safe-b));
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(14, 10, 9, 0.92);
+      border: 1px solid color-mix(in srgb, var(--kit) 40%, transparent);
+      color: var(--kit);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 40;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes brandIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes rip {
+      0% { transform: scale(0.75); border-color: color-mix(in srgb, var(--kit) 60%, transparent); opacity: 1; }
+      100% { transform: scale(1.4); border-color: transparent; opacity: 0; }
+    }
+    @keyframes drumKick {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Watch / tiny screens */
+    @media (max-width: 280px), (max-height: 300px) {
+      body { padding: 6px; }
+      .brand { font-size: 0.95rem; }
+      .brand span, .help, .badges, #kick-btn, #mute-btn { display: none; }
+      .kit-tabs { margin: 4px 0 6px; }
+      .kit-tab { font-size: 0.65rem; padding: 4px 8px; }
+      .pad-display .name { font-size: 1.8rem; }
+      .pad-display .kit, .pad-display .hint { font-size: 0.55rem; }
+      .drum-wrap { width: 90px; height: 70px; }
+      .pad-grid { gap: 4px; margin-top: 4px; grid-template-columns: repeat(3, 1fr); }
+      .pad-btn { padding: 6px 2px; border-radius: 8px; }
+      .pad-btn .pad-short { font-size: 0.7rem; }
+      .pad-btn .pad-label { display: none; }
+      .controls { grid-template-columns: 1fr; margin-top: 6px; }
+      #hit-btn { padding: 10px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand">空气架子鼓<span>Air Drums</span></h1>
+    <div class="badges">
+      <div class="badge" id="ring-badge">戒指 · 点击启用</div>
+      <div class="badge" id="cane-badge">手杖 · 点击启用</div>
+    </div>
+  </header>
+
+  <div class="kit-tabs" id="kit-tabs" aria-label="鼓组"></div>
+
+  <main id="stage">
+    <div class="pad-display">
+      <div class="kit" id="kit-name">摇滚</div>
+      <div class="name" id="pad-name">底鼓</div>
+      <div class="hint" id="pad-hint">Kick · 1 / 6</div>
+    </div>
+
+    <div class="drum-wrap" aria-hidden="true">
+      <div id="drum-visual" data-pad="kick"></div>
+      <div id="ripple"></div>
+    </div>
+
+    <div class="pad-grid" id="pad-grid"></div>
+  </main>
+
+  <div class="controls">
+    <button type="button" id="kick-btn">底鼓</button>
+    <button type="button" id="hit-btn">击打</button>
+    <button type="button" id="mute-btn">静音</button>
+  </div>
+  <p class="help">空间击打：手杖左右→踩镲/军鼓 · 上下→通鼓/吊镲 · 斜向→叮叮镲 · 敲击→底鼓<br>戒指上下换鼓组 · 点按鼓面仍可直接发声 · 键盘 1–6 / 空格 / K</p>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
